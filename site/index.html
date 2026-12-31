@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Happy New Year · 2027 새해 편지</title>
+    <link rel="preload" href="script.ttf" as="font" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- card.js에서 letter.js의 이름과 본문을 읽으므로 이 순서를 유지한다. -->
+    <script defer src="letter.js"></script>
+    <script defer src="card.js"></script>
+    <script defer src="winter.js"></script>
+  </head>
+  <body>
+    <!-- 마을과 불꽃은 style.css의 배경 그림, 눈과 별은 winter.js의 애니메이션이다. -->
+    <div class="scene" aria-hidden="true"></div>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <!-- 첫 화면. 연도를 바꿀 때는 페이지 제목과 아래 편지지의 연도도 함께 바꾼다. -->
+    <main>
+      <div class="year"><span>✦</span>2027<span>✦</span></div>
+      <h1 lang="en">Happy New Year</h1>
+
+      <!-- 봉투 그림과 안내 문구 중 어느 쪽을 눌러도 같은 편지가 열린다. -->
+      <button id="open" aria-haspopup="dialog">
+        <img src="mail.webp" alt="" width="1536" height="1024" />
+        <span class="action">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="m3 6 9 7 9-7" />
+          </svg>
+          새해 편지 열기
+        </span>
+      </button>
+
+      <div class="signature"><i lang="en">From.</i> <span id="sender"></span></div>
+    </main>
+
+    <!-- 편지지. 이름과 본문은 letter.js에서 수정한다. -->
+    <dialog id="note" aria-labelledby="greeting">
+      <button id="close" aria-label="편지 닫기">×</button>
+
+      <!-- 긴 편지는 이 영역에서만 스크롤된다. 닫기 버튼은 항상 위에 남는다. -->
+      <article id="letter" tabindex="0">
+        <div class="year"><span>✦</span>2027<span>✦</span></div>
+        <h2 id="greeting" lang="en">Happy New Year</h2>
+        <p id="message"></p>
+      </article>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,312 @@
+/* 공통 글꼴과 기본 스타일 */
+@font-face {
+  font-family: Script;
+  src: url(script.ttf);
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #031337;
+  color: #ffdda1;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+/* 배경 그림과 눈을 화면에 고정한다. 두 레이어 모두 클릭을 가로채지 않는다. */
+.scene,
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.scene {
+  background: url(sky.webp) center / 100% 100% no-repeat;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 첫 화면 — 연도, 제목, 봉투, 서명을 가운데에 배치한다. */
+main,
+#open,
+.action,
+.year {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+main,
+#open {
+  flex-direction: column;
+}
+
+main {
+  min-height: max(86svh, 420px);
+  padding: 4svh 0 2svh;
+  text-align: center;
+}
+
+/* 연도 양쪽의 별은 HTML의 span, 가느다란 선은 아래 가상 요소로 그린다. */
+.year {
+  gap: 0.55em;
+  font: min(4.4svh, 6.5vw, 48px)/1 Georgia, serif;
+  letter-spacing: 0.16em;
+  text-shadow: 0 0 16px #ffb84166;
+}
+
+.year span {
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+
+.year span:last-child {
+  margin-left: -0.32em;
+}
+
+.year::before,
+.year::after {
+  content: "";
+  width: 1.8em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.year::after {
+  transform: rotate(180deg);
+}
+
+/* 표지와 편지지의 영문 제목에 같은 손글씨를 사용한다. */
+h1,
+h2 {
+  font: min(9.4svh, 7.15vw, 116px)/1.45 Script, cursive;
+  margin: 1svh 0 2svh;
+  color: #ffedc2;
+  text-shadow: 0 0 24px #ffb95455, 0 2px 4px #081431;
+}
+
+/* 봉투 — drift는 위아래로 움직이는 효과이고, scale은 마우스를 올렸을 때의 확대 효과다. */
+#open img {
+  width: min(43svh, 36vw, 490px);
+  height: auto;
+  filter: drop-shadow(0 12px 16px #00092588);
+  animation: drift 5s ease-in-out infinite;
+  transition: scale 0.35s;
+}
+
+@keyframes drift {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+/* 봉투 아래의 ‘새해 편지 열기’ 문구와 아이콘 */
+.action {
+  margin-top: 3svh;
+  gap: 10px;
+  background: #051536db;
+  color: #ffe2aa;
+  border: 1px solid #f8ce87;
+  border-radius: 40px;
+  padding: 0 30px;
+  height: clamp(46px, 6svh, 56px);
+  letter-spacing: 0.04em;
+  font-size: 16px;
+  transition: background 0.3s, color 0.3s;
+}
+
+@media (hover: hover) {
+  #open:hover img {
+    scale: 1.035;
+  }
+
+  #open:hover .action {
+    background: #ffdfa5;
+    color: #101e3b;
+  }
+}
+
+/* 표지에 표시되는 보낸 사람 */
+.signature {
+  font-size: 15px;
+  margin-top: 2svh;
+  color: #fff1d5;
+  text-shadow: 0 1px 4px #000, 0 0 10px #02102f;
+}
+
+.signature i {
+  font: 26px Script;
+  color: #ffda92;
+  margin-right: 5px;
+}
+
+/* 편지지 — 테두리와 닫기 버튼은 고정하고 안쪽 article만 스크롤한다. */
+dialog {
+  width: min(460px, 91vw);
+  max-height: 88svh;
+  padding: 44px 12px 32px;
+  border: 0;
+  border-radius: 7px;
+  background: radial-gradient(ellipse, #fffdf6, #fff1d6);
+  outline: 1px solid #c7a263;
+  outline-offset: -10px;
+  color: #252f48;
+  text-align: center;
+}
+
+/* 편지를 열 때만 아래에서 위로 펼친다. */
+dialog[open] {
+  animation: unfold 0.45s ease-out;
+}
+
+@keyframes unfold {
+  from {
+    transform: translateY(60px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+dialog::backdrop {
+  background: #010921a8;
+  backdrop-filter: blur(5px);
+}
+
+#close {
+  position: absolute;
+  right: 12px;
+  top: 11px;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+}
+
+/* 편지지 위아래 여백(44px + 32px)을 제외한 높이까지 본문을 표시한다. */
+article {
+  max-height: calc(88svh - 76px);
+  overflow: auto;
+  padding: 0 10px;
+}
+
+article .year {
+  font-size: 19px;
+  color: #956126;
+}
+
+h2 {
+  color: #182d50;
+  font-size: min(10vw, 48px);
+  text-shadow: none;
+}
+
+/* letter.js의 줄바꿈은 유지하고, 긴 단어는 화면 밖으로 나가지 않게 줄을 바꾼다. */
+p {
+  white-space: pre-wrap;
+  font: clamp(14px, 3.8vw, 17px)/1.85 Batang, "AppleMyungjo", serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 기기의 동작 줄이기 설정을 따른다. 눈과 별의 움직임은 winter.js에서 제어한다. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  #open img,
+  dialog[open] {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* 세로 화면 — 가로로 긴 원본 그림에서 밤하늘, 불꽃, 마을을 따로 배치한다. */
+@media (max-aspect-ratio: 1/1) {
+  .scene {
+    background: url(sky.webp) center top / auto 150% no-repeat;
+  }
+
+  /* 마을은 아래에 맞춘다. 마스크의 투명한 부분에서는 뒤쪽 밤하늘이 보인다. */
+  .scene::before,
+  .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(sky.webp) center bottom / max(120vw, 95svh) auto no-repeat;
+    mask-image: linear-gradient(transparent 66%, black 79%);
+  }
+
+  /* 불꽃만 남기도록 그림 아래를 가린다. 높이는 원본 비율에 맞춰 너비 128vw의 2/3로 잡는다. */
+  .scene::before {
+    top: 31%;
+    bottom: auto;
+    height: 85.33vw;
+    translate: 0 -30%;
+    background-position: center top;
+    background-size: 128% auto;
+    mask-image: linear-gradient(transparent, black 20%, black 35%, transparent 57%);
+  }
+
+  main {
+    min-height: 83svh;
+  }
+
+  h1 {
+    font-size: 12vw;
+    margin: 2svh 0 5svh;
+  }
+
+  #open img {
+    width: min(73vw, 44svh);
+  }
+
+  .action {
+    margin-top: 5svh;
+  }
+}
+
+/* 높이가 낮은 가로 화면 — 봉투와 여백을 줄여 서명까지 한 화면에 담는다. */
+@media (max-height: 470px) and (orientation: landscape) {
+  main {
+    min-height: 96svh;
+    padding: 0;
+  }
+
+  #open img {
+    width: 38svh;
+  }
+
+  .action {
+    margin-top: 2svh;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .signature {
+    margin-top: 1svh;
+  }
+}
